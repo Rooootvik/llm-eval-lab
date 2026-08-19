@@ -1,0 +1,5 @@
+annotator_id,reliability,position_bias,tie_rate
+ann_reliable,2.4,0.0,0.05
+ann_average,1.8,0.05,0.08
+ann_noisy,0.5,0.1,0.17
+ann_position_biased,1.4,0.9,0.07
