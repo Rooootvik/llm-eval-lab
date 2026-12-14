@@ -123,21 +123,15 @@ def krippendorff_alpha_nominal(comparisons: pd.DataFrame) -> float:
                 coincidence[idx[vals[c]], idx[vals[d]]] += 1.0 / (m - 1)
 
     n_total = coincidence.sum()
-    if n_total == 0:
+    if n_total <= 1:
         return float("nan")
-
     marginals = coincidence.sum(axis=1)
-    # Observed disagreement: off-diagonal mass (nominal metric).
     observed = n_total - np.trace(coincidence)
-    # Expected disagreement under independence.
-    expected = (n_total - (marginals ** 2).sum() / (n_total - 1)) \
-        if n_total > 1 else 0.0
-    # Rescale observed to match the alpha convention.
-    d_o = observed / n_total
-    d_e = expected / n_total
-    if d_e == 0:
+    # Expected off-diagonal mass for two pooled ratings drawn without replacement.
+    expected = np.dot(marginals, n_total - marginals) / (n_total - 1)
+    if expected <= 0:
         return float("nan")
-    return float(1.0 - d_o / d_e)
+    return float(1.0 - observed / expected)
 
 
 def agreement_summary(comparisons: pd.DataFrame) -> pd.DataFrame:

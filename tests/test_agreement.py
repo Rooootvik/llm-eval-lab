@@ -40,7 +40,7 @@ def test_systematic_disagreement_is_negative_alpha():
     ]
     df = _make(rows)
     assert agreement.percent_agreement(df) == pytest.approx(0.0)
-    assert agreement.krippendorff_alpha_nominal(df) < 0
+    assert agreement.krippendorff_alpha_nominal(df) == pytest.approx(-0.75)
 
 
 def test_cohen_matches_sklearn_on_known_pair():
@@ -62,3 +62,26 @@ def test_summary_runs_on_generated_data():
         "percent_agreement", "fleiss_kappa", "krippendorff_alpha"
     }
     assert summ["value"].between(-1, 1).all()
+
+
+@pytest.mark.parametrize(
+    ("items", "expected"),
+    [
+        ([("a", "a"), ("a", "b")], 0.0),
+        ([("a", "b"), ("a", "b")], -0.5),
+        ([("a", "b"), ("a", "a", "tie"), ("b",)], -1 / 7),
+    ],
+)
+def test_nominal_alpha_known_chance_correction(items, expected):
+    df = _make([
+        (f"c{i}", f"ann{j}", label)
+        for i, ratings in enumerate(items)
+        for j, label in enumerate(ratings)
+    ])
+    assert agreement.krippendorff_alpha_nominal(df) == pytest.approx(expected)
+
+
+def test_nominal_alpha_is_undefined_for_single_category():
+    df = _make([("c1", "x", "a"), ("c1", "y", "a"),
+                ("c2", "x", "a"), ("c2", "y", "a")])
+    assert np.isnan(agreement.krippendorff_alpha_nominal(df))
