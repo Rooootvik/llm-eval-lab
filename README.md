@@ -31,11 +31,13 @@ judgements, 4 annotators, 6 models):
 | Do raters agree? | Krippendorff's α (nominal) | **0.20** — only fair |
 | Is the ranking recoverable anyway? | Bradley-Terry vs truth | Spearman **1.00**, Pearson **0.999** |
 | Which raters are unreliable? | position-bias test + consensus rate | one position-biased rater (p ≈ 2e-7), one noisy rater (lowest consensus) |
-| Does removing them help? | α on reliable subset | **0.20 → 0.35** |
+| Does removing them help? | α on the same 167 co-rated comparisons | **0.289 → 0.357** |
 
 The headline point is deliberate: **low agreement did not mean the ranking was
 meaningless.** Aggregating many noisy pairwise judgements still pins down the
-model order; the disagreement was concentrated in two identifiable raters.
+model order. The rater-removal check keeps the comparison set fixed: 183 of the
+350 original co-rated comparisons have fewer than two ratings after filtering.
+The all-items α is shown for context, not used as the matched baseline.
 
 ![Model win rates](reports/figures/win_rates.png)
 ![Ranking recovery](reports/figures/strength_recovery.png)
@@ -63,7 +65,7 @@ pip install -e ".[dev]"
 
 python scripts/generate_data.py     # writes data/evaluations.csv
 python scripts/run_analysis.py      # prints the readout, saves figures
-python -m pytest -q                  # 7 tests
+python -m pytest -q                  # run regression tests
 python scripts/build_notebook.py    # re-execute the notebook from source
 ```
 

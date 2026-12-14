@@ -43,19 +43,22 @@ statistics do not apply. Three are reported:
 
 `alpha = 1 - D_observed / D_expected`, computed from the coincidence matrix `O`.
 For each unit with `m` ratings, every ordered pair of ratings within the unit
-contributes `1/(m-1)` to the corresponding cell of `O`, so units are weighted
-independently of how many raters they happened to receive.
+contributes `1/(m-1)` to the corresponding cell of `O`, so the unit contributes
+total coincidence mass `m`. Units with fewer than two ratings contribute nothing.
 
 With `n` the total mass of `O` and `n_c` the marginal for label `c`:
 
 ```
 D_observed = n - trace(O)
-D_expected = n - sum_c n_c^2 / (n - 1)
+D_expected = (n^2 - sum_c n_c^2) / (n - 1)
 alpha      = 1 - (D_observed / n) / (D_expected / n)
 ```
 
 Known-answer behaviour is unit-tested: perfect agreement gives `alpha = 1`, and
-systematic disagreement gives `alpha < 0`.
+systematic disagreement in the balanced four-item fixture gives `alpha = -0.75`.
+When the expected disagreement is zero, alpha is undefined. The rater-removal
+comparison holds the item set fixed: both alphas use only comparisons with
+at least two retained ratings.
 
 ## 3. Ranking
 
